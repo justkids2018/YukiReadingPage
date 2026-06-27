@@ -1,0 +1,3 @@
+pub mod postgres_learning_task_repository;
+
+pub use postgres_learning_task_repository::PostgresLearningTaskRepository;

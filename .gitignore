@@ -1,0 +1,40 @@
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Rust
+/yuki-server/target/
+/yuki-server/.env
+/yuki-server/.env.*
+!/yuki-server/.env.example
+
+# Node
+/yuki-web/node_modules/
+/yuki-web/dist/
+/yuki-web/*.tsbuildinfo
+/yuki-web/.env
+/yuki-web/.env.*
+/yuki-admin/node_modules/
+/yuki-admin/dist/
+/yuki-admin/*.tsbuildinfo
+/yuki-admin/.env
+/yuki-admin/.env.*
+
+# Local runtime
+/certbot/
+/logs/
+/tmp/
+/deploy_files/
+/scripts/deploy-release/deploy_files/
+/scripts/deploy-release/profiles/*.env
+!/scripts/deploy-release/profiles/example.env
+
+# IDE
+.idea/
+.vscode/

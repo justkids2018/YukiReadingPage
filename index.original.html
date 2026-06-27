@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yuki Reading Page - Cat Story</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #3b2416;
+      --story-ink: #2f261f;
+      --translation-ink: #6f4b2d;
+      --muted: #8a745f;
+      --paper: #fff4df;
+      --panel: #ffffff;
+      --line: #ead8bb;
+      --mint: #ddf3d4;
+      --mint-strong: #5aa943;
+      --coral: #ff8d6b;
+      --sun: #ffd36b;
+      --blue: #6aa9dc;
+      --blue-soft: #d8ecff;
+      --shadow: 0 16px 40px rgba(82, 49, 23, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(255, 211, 107, 0.24), transparent 28rem),
+        radial-gradient(circle at 92% 12%, rgba(106, 169, 220, 0.13), transparent 24rem),
+        linear-gradient(180deg, #fffaf1 0%, var(--paper) 100%);
+      color: var(--ink);
+      font-family: ui-rounded, "Avenir Next", "Nunito", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .speak {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(244, 139, 114, 0.22);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .speak svg,
+    .play-all svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .speak:hover,
+    .speak:focus-visible {
+      outline: 3px solid rgba(244, 139, 114, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 28px;
+      align-items: start;
+      margin: 16px 0 24px;
+    }
+
+    .brand-logo {
+      display: block;
+      width: min(620px, 100%);
+      height: auto;
+      margin: 0 0 18px;
+      border-radius: 22px;
+      filter: drop-shadow(0 14px 28px rgba(55, 43, 31, 0.1));
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .play-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid rgba(84, 166, 106, 0.42);
+      border-radius: 999px;
+      background: #f6fff0;
+      color: #2f6f22;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .floating-player {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(234, 216, 187, 0.9);
+      border-radius: 999px;
+      background: rgba(255, 253, 247, 0.94);
+      box-shadow: 0 12px 28px rgba(82, 49, 23, 0.14);
+      backdrop-filter: blur(12px);
+    }
+
+    .floating-player__button {
+      min-height: 34px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .floating-player__button--play {
+      padding: 0 13px;
+      background: #f6fff0;
+      color: #2f6f22;
+    }
+
+    .floating-player__button--pause {
+      padding: 0 12px;
+      background: #fff4ec;
+      color: #8b452a;
+    }
+
+    .floating-player__button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .floating-player__status {
+      max-width: 72px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .voice-note {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .lesson-dashboard {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-item,
+    .practice-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 247, 0.82);
+    }
+
+    .stat-item {
+      min-height: 86px;
+    }
+
+    .stat-label,
+    .practice-label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .practice-card {
+      grid-column: 1 / -1;
+      min-height: 118px;
+    }
+
+    .practice-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .practice-rule {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .practice-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .practice-empty {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .practice-word {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      border: 1px solid rgba(255, 141, 107, 0.35);
+      border-radius: 999px;
+      background: #fff4ec;
+      color: #8b452a;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .practice-word.is-strong {
+      border-color: rgba(255, 141, 107, 0.72);
+      background: #ffe2d4;
+    }
+
+    .practice-count {
+      color: var(--coral);
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .reader {
+      display: grid;
+      gap: 14px;
+    }
+
+    .sentence {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 247, 0.9);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      scroll-margin-top: 18px;
+    }
+
+    .sentence.is-current {
+      border-color: rgba(84, 166, 106, 0.68);
+      background: rgba(255, 254, 250, 0.98);
+      box-shadow: 0 12px 30px rgba(84, 166, 106, 0.12);
+    }
+
+    .sentence.is-read {
+      border-color: rgba(84, 166, 106, 0.28);
+    }
+
+    .sentence__number {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #f6fff0;
+      color: #2f6f22;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .sentence__top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .english {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 3.2vw, 36px);
+      line-height: 1.35;
+      color: var(--story-ink);
+    }
+
+    .word {
+      display: inline-block;
+      margin: 0 2px 8px 0;
+      padding: 2px 3px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+
+    .word:hover,
+    .word:focus-visible {
+      background: var(--blue-soft);
+      outline: none;
+    }
+
+    .word.is-active {
+      background: var(--sun);
+      color: #41260f;
+      transform: translateY(-1px);
+    }
+
+    .word-popover {
+      position: absolute;
+      z-index: 20;
+      width: min(340px, calc(100vw - 28px));
+      padding: 12px 14px;
+      border: 1px solid rgba(90, 169, 67, 0.42);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 12px 28px rgba(82, 49, 23, 0.18);
+      transform: translate(-50%, calc(-100% - 12px));
+    }
+
+    .word-popover::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 12px;
+      height: 12px;
+      border-right: 1px solid rgba(90, 169, 67, 0.42);
+      border-bottom: 1px solid rgba(90, 169, 67, 0.42);
+      background: #fff;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .word-popover.is-below {
+      transform: translate(-50%, 12px);
+    }
+
+    .word-popover.is-below::after {
+      top: -7px;
+      bottom: auto;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 1px solid rgba(90, 169, 67, 0.42);
+      border-top: 1px solid rgba(90, 169, 67, 0.42);
+    }
+
+    .word-popover__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .word-popover__word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .word-popover__phonetic {
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .word-popover__pos {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      margin-top: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f6fff0;
+      color: #2f6f22;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .word-popover__meaning {
+      margin-top: 5px;
+      color: var(--translation-ink);
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .word-popover__example {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .translation {
+      margin: 12px 0 0;
+      color: var(--translation-ink);
+      font-size: 18px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .explanation {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .side {
+      position: sticky;
+      top: 96px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 247, 0.82);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid rgba(90, 169, 67, 0.38);
+      border-radius: 999px;
+      background: #f6fff0;
+      color: #2f6f22;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip:hover,
+    .chip:focus-visible,
+    .chip.is-active {
+      outline: none;
+      border-color: rgba(90, 169, 67, 0.78);
+      background: var(--mint);
+    }
+
+    .questions {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      color: var(--story-ink);
+      line-height: 1.65;
+      list-style: none;
+    }
+
+    .question {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 247, 0.74);
+      cursor: pointer;
+    }
+
+    .question__text {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .question__answer {
+      display: none;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .question.is-open .question__answer {
+      display: block;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        width: min(100% - 20px, 680px);
+        padding-top: 10px;
+      }
+
+      .header,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .lesson-dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat-item {
+        min-height: 74px;
+        padding: 10px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+
+      .side {
+        position: static;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lesson-dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .brand-logo {
+        border-radius: 16px;
+      }
+
+      .sentence {
+        padding: 16px;
+      }
+
+      .sentence__top {
+        grid-template-columns: auto 1fr auto;
+      }
+
+      .word-popover {
+        width: min(286px, calc(100vw - 20px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-player" aria-label="全文播放控制">
+    <button id="floatingPlayAll" class="floating-player__button floating-player__button--play" type="button">全文播放</button>
+    <button id="floatingPause" class="floating-player__button floating-player__button--pause" type="button" disabled>暂停</button>
+    <span id="playerStatus" class="floating-player__status">未播放</span>
+  </div>
+  <main class="app">
+    <header class="header">
+      <div>
+        <img class="brand-logo" src="assets/yuki-reading-logo-v2.png" alt="Yuki Reading">
+        <h1>Milo the Brave Cat</h1>
+        <p class="intro">Yuki Reading Page 今日精读故事。孩子按句阅读，点词查看音标和意思，听一句再跟读一句。</p>
+        <div class="actions">
+          <button id="playAll" class="play-all" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+            播放全文
+          </button>
+          <span id="voiceNote" class="voice-note">正在选择更自然的英文声音</span>
+        </div>
+      </div>
+      <div class="lesson-dashboard" aria-label="学习记录">
+        <div class="stat-item">
+          <span class="stat-label">单词数</span>
+          <span class="stat-value">102</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">点读次数</span>
+          <span id="lookupCount" class="stat-value">0</span>
+        </div>
+        <div class="practice-card">
+          <div class="practice-head">
+            <span class="practice-label">需要多练</span>
+            <span class="practice-rule">点 2 次进入，3 次重点练</span>
+          </div>
+          <div id="practiceList" class="practice-list">
+            <span class="practice-empty">开始点读后，这里会记录反复查看的单词。</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div id="reader" class="reader" aria-label="逐句阅读"></div>
+      <aside class="side" aria-label="学习重点">
+        <div class="panel">
+          <h2>重点词</h2>
+          <div class="chips">
+            <button class="chip" type="button" data-study="word:brave">brave</button>
+            <button class="chip" type="button" data-study="word:climbed">climbed</button>
+            <button class="chip" type="button" data-study="word:whispered">whispered</button>
+            <button class="chip" type="button" data-study="word:warm">warm</button>
+            <button class="chip" type="button" data-study="word:window">window</button>
+            <button class="chip" type="button" data-study="word:garden">garden</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>重点短语</h2>
+          <div class="chips">
+            <button class="chip" type="button" data-study="phrase:under the table">under the table</button>
+            <button class="chip" type="button" data-study="phrase:on a windy day">on a windy day</button>
+            <button class="chip" type="button" data-study="phrase:come down">come down</button>
+            <button class="chip" type="button" data-study="phrase:feel safe">feel safe</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>阅读理解</h2>
+          <ol class="questions">
+            <li class="question" tabindex="0" data-answer="Lily.">
+              <div class="question__text">Milo lived with a girl named ______.</div>
+              <div class="question__answer">答案：Lily。</div>
+            </li>
+            <li class="question" tabindex="0" data-answer="Under the kitchen table.">
+              <div class="question__text">Where did Milo sleep every morning?</div>
+              <div class="question__answer">答案：Under the kitchen table.</div>
+            </li>
+            <li class="question" tabindex="0" data-answer="Because it was stuck in the garden tree.">
+              <div class="question__text">Why was the tiny kitten afraid?</div>
+              <div class="question__answer">答案：Because it was stuck in the garden tree.</div>
+            </li>
+            <li class="question" tabindex="0" data-answer="He sat beside the kitten and meowed gently.">
+              <div class="question__text">How did Milo help the kitten feel safe?</div>
+              <div class="question__answer">答案：He sat beside the kitten and meowed gently.</div>
+            </li>
+            <li class="question" tabindex="0" data-answer="Be brave and help others.">
+              <div class="question__text">What can you learn from Milo?</div>
+              <div class="question__answer">可以说：Be brave and help others.</div>
+            </li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const lesson = {
+      sentences: [
+        {
+          text: "Milo was a small gray cat who lived with a girl named Lily.",
+          translation: "Milo 是一只灰色的小猫，和一个叫 Lily 的女孩住在一起。",
+          explanation: "这句话介绍故事主角和它的主人。"
+        },
+        {
+          text: "Every morning, Milo slept under the kitchen table while Lily ate breakfast.",
+          translation: "每天早上，Lily 吃早餐时，Milo 都睡在厨房桌子下面。",
+          explanation: "这里说明 Milo 很习惯待在 Lily 身边。"
+        },
+        {
+          text: "One windy day, Lily heard a soft cry outside the window.",
+          translation: "一个刮风的日子，Lily 听见窗外有轻轻的哭声。",
+          explanation: "故事开始出现问题，有什么东西在窗外。"
+        },
+        {
+          text: "A tiny kitten was stuck in the garden tree and looked very afraid.",
+          translation: "一只小小的小猫被困在花园的树上，看起来很害怕。",
+          explanation: "这句话告诉我们需要被帮助的是另一只小猫。"
+        },
+        {
+          text: "Milo jumped onto the fence, climbed the tree, and sat beside the kitten.",
+          translation: "Milo 跳上栅栏，爬上树，然后坐在小猫旁边。",
+          explanation: "Milo 没有逃走，而是主动去陪小猫。"
+        },
+        {
+          text: "He whispered with a gentle meow until the kitten felt safe.",
+          translation: "它用温柔的喵喵声安慰小猫，直到小猫觉得安全。",
+          explanation: "这里表现 Milo 很温柔，也很勇敢。"
+        },
+        {
+          text: "Slowly, the kitten followed Milo down to the warm grass.",
+          translation: "慢慢地，小猫跟着 Milo 下到了温暖的草地上。",
+          explanation: "问题被解决了，小猫成功下来了。"
+        },
+        {
+          text: "Lily hugged Milo and gave him a bowl of milk.",
+          translation: "Lily 抱住 Milo，并给了它一碗牛奶。",
+          explanation: "Lily 用拥抱和牛奶奖励 Milo。"
+        },
+        {
+          text: "From that day on, everyone called Milo the brave cat.",
+          translation: "从那天起，大家都叫 Milo 勇敢的小猫。",
+          explanation: "故事结尾说明 Milo 得到了新的称呼。"
+        }
+      ],
+      words: {
+        milo: ["/ˈmiːloʊ/", "Milo，猫的名字"],
+        was: ["/wəz/", "是，be 动词的过去式"],
+        a: ["/ə/", "一个，一只"],
+        small: ["/smɔːl/", "小的"],
+        gray: ["/ɡreɪ/", "灰色的"],
+        cat: ["/kæt/", "猫"],
+        who: ["/huː/", "谁，这里表示“它”"],
+        lived: ["/lɪvd/", "居住，生活"],
+        with: ["/wɪð/", "和……一起"],
+        girl: ["/ɡɜːrl/", "女孩"],
+        named: ["/neɪmd/", "名叫"],
+        lily: ["/ˈlɪli/", "Lily，女孩的名字"],
+        every: ["/ˈevri/", "每一个"],
+        morning: ["/ˈmɔːrnɪŋ/", "早上"],
+        slept: ["/slept/", "睡觉，sleep 的过去式"],
+        under: ["/ˈʌndər/", "在……下面"],
+        kitchen: ["/ˈkɪtʃɪn/", "厨房"],
+        table: ["/ˈteɪbəl/", "桌子"],
+        while: ["/waɪl/", "当……的时候"],
+        ate: ["/eɪt/", "吃，eat 的过去式"],
+        breakfast: ["/ˈbrekfəst/", "早餐"],
+        one: ["/wʌn/", "一个"],
+        windy: ["/ˈwɪndi/", "有风的"],
+        day: ["/deɪ/", "一天"],
+        heard: ["/hɜːrd/", "听见，hear 的过去式"],
+        soft: ["/sɔːft/", "轻轻的，柔和的"],
+        cry: ["/kraɪ/", "哭声"],
+        outside: ["/ˌaʊtˈsaɪd/", "在外面"],
+        window: ["/ˈwɪndoʊ/", "窗户"],
+        tiny: ["/ˈtaɪni/", "小小的"],
+        kitten: ["/ˈkɪtən/", "小猫"],
+        stuck: ["/stʌk/", "被困住的"],
+        in: ["/ɪn/", "在……里面"],
+        garden: ["/ˈɡɑːrdən/", "花园"],
+        tree: ["/triː/", "树"],
+        and: ["/ænd/", "和，并且"],
+        looked: ["/lʊkt/", "看起来"],
+        very: ["/ˈveri/", "非常"],
+        afraid: ["/əˈfreɪd/", "害怕的"],
+        jumped: ["/dʒʌmpt/", "跳"],
+        onto: ["/ˈɑːntuː/", "到……上面"],
+        fence: ["/fens/", "栅栏"],
+        climbed: ["/klaɪmd/", "爬"],
+        sat: ["/sæt/", "坐，sit 的过去式"],
+        beside: ["/bɪˈsaɪd/", "在……旁边"],
+        he: ["/hiː/", "他，这里指 Milo"],
+        whispered: ["/ˈwɪspərd/", "轻声说，低声叫"],
+        gentle: ["/ˈdʒentəl/", "温柔的"],
+        meow: ["/miˈaʊ/", "猫叫声，喵"],
+        until: ["/ənˈtɪl/", "直到"],
+        felt: ["/felt/", "感觉，feel 的过去式"],
+        safe: ["/seɪf/", "安全的"],
+        slowly: ["/ˈsloʊli/", "慢慢地"],
+        followed: ["/ˈfɑːloʊd/", "跟随"],
+        down: ["/daʊn/", "向下"],
+        to: ["/tuː/", "到"],
+        warm: ["/wɔːrm/", "温暖的"],
+        grass: ["/ɡræs/", "草地"],
+        hugged: ["/hʌɡd/", "拥抱"],
+        gave: ["/ɡeɪv/", "给，give 的过去式"],
+        him: ["/hɪm/", "给他，这里指 Milo"],
+        bowl: ["/boʊl/", "碗"],
+        of: ["/əv/", "……的"],
+        milk: ["/mɪlk/", "牛奶"],
+        from: ["/frʌm/", "从"],
+        that: ["/ðæt/", "那个"],
+        on: ["/ɑːn/", "从那以后"],
+        everyone: ["/ˈevriwʌn/", "每个人，大家"],
+        called: ["/kɔːld/", "称呼，叫"],
+        the: ["/ðə/", "这个，那个"],
+        brave: ["/breɪv/", "勇敢的"]
+      },
+      wordDetails: {
+        brave: { pos: "形容词 adj.", meaning: "勇敢的。遇到害怕的事情时，还是愿意去帮助别人。", example: "Milo is a brave cat." },
+        climbed: { pos: "动词 v.", meaning: "爬，climb 的过去式。表示从低处往高处移动。", example: "Milo climbed the tree." },
+        whispered: { pos: "动词 v.", meaning: "轻声说，低声叫。声音很小，不吓到别人。", example: "He whispered with a gentle meow." },
+        warm: { pos: "形容词 adj.", meaning: "温暖的。不冷，让人感觉舒服。", example: "The grass is warm." },
+        window: { pos: "名词 n.", meaning: "窗户。可以从房间里看到外面的地方。", example: "Lily heard a cry outside the window." },
+        garden: { pos: "名词 n.", meaning: "花园。可以有草、树和花的地方。", example: "The kitten was in the garden tree." }
+      },
+      phraseDetails: {
+        "under the table": {
+          meaning: "在桌子下面。under 表示“在……下面”。",
+          example: "Milo slept under the kitchen table."
+        },
+        "on a windy day": {
+          meaning: "在一个刮风的日子。windy 是“有风的”。",
+          example: "One windy day, Lily heard a soft cry."
+        },
+        "come down": {
+          meaning: "下来。从高处往低处移动。",
+          example: "The kitten followed Milo down."
+        },
+        "feel safe": {
+          meaning: "觉得安全，不再害怕。",
+          example: "The kitten felt safe beside Milo."
+        }
+      }
+    };
+
+    const reader = document.querySelector("#reader");
+    const playAll = document.querySelector("#playAll");
+    const floatingPlayAll = document.querySelector("#floatingPlayAll");
+    const floatingPause = document.querySelector("#floatingPause");
+    const playerStatus = document.querySelector("#playerStatus");
+    const voiceNote = document.querySelector("#voiceNote");
+    const lookupCount = document.querySelector("#lookupCount");
+    const practiceList = document.querySelector("#practiceList");
+    const wordPopover = document.createElement("div");
+    wordPopover.className = "word-popover";
+    wordPopover.hidden = true;
+    document.body.appendChild(wordPopover);
+    let activeWord = null;
+    let activeWordElement = null;
+    let selectedVoice = null;
+    const practiceStoreKey = "yuki-reading-practice-v1";
+    const readStoreKey = "yuki-reading-read-sentences-v1";
+    let practiceCounts = JSON.parse(localStorage.getItem(practiceStoreKey) || "{}");
+    let readSentences = new Set(JSON.parse(localStorage.getItem(readStoreKey) || "[]"));
+    let currentSentenceIndex = -1;
+    let autoPlayToken = 0;
+    let isAutoPlaying = false;
+    let isAutoPaused = false;
+    const speakerIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>';
+
+    function chooseVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const preferredNames = [
+        "Samantha",
+        "Ava",
+        "Allison",
+        "Google US English",
+        "Microsoft Jenny",
+        "Microsoft Aria",
+        "Karen",
+        "Daniel"
+      ];
+      selectedVoice = preferredNames
+        .map((name) => voices.find((voice) => voice.name.includes(name)))
+        .find(Boolean) || voices.find((voice) => voice.lang === "en-US") || voices.find((voice) => voice.lang.startsWith("en"));
+
+      if (selectedVoice) {
+        voiceNote.textContent = `当前声音：${selectedVoice.name}`;
+      } else {
+        voiceNote.textContent = "当前浏览器没有可切换的英文声音";
+      }
+    }
+
+    chooseVoice();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", chooseVoice);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopAutoPlay(false);
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.voice = selectedVoice;
+      utterance.rate = 0.78;
+      utterance.pitch = 1.04;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakQueued(text) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+          resolve();
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.voice = selectedVoice;
+        utterance.rate = 0.78;
+        utterance.pitch = 1.04;
+        utterance.onend = resolve;
+        utterance.onerror = resolve;
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    async function speakAll() {
+      if (!("speechSynthesis" in window)) return;
+      const token = ++autoPlayToken;
+      isAutoPlaying = true;
+      isAutoPaused = false;
+      updatePlayerState("准备播放");
+      window.speechSynthesis.cancel();
+      for (let index = 0; index < lesson.sentences.length; index++) {
+        if (token !== autoPlayToken) break;
+        setCurrentSentence(index, true);
+        markSentenceRead(index);
+        updatePlayerState(`第 ${index + 1} 句`);
+        await speakQueued(lesson.sentences[index].text);
+      }
+      if (token === autoPlayToken) {
+        isAutoPlaying = false;
+        isAutoPaused = false;
+        updatePlayerState("已完成");
+      }
+    }
+
+    function updatePlayerState(statusText) {
+      floatingPause.disabled = !isAutoPlaying;
+      floatingPause.textContent = isAutoPaused ? "继续" : "暂停";
+      playerStatus.textContent = statusText;
+    }
+
+    function stopAutoPlay(shouldCancelSpeech = true) {
+      if (!isAutoPlaying && !isAutoPaused) return;
+      autoPlayToken += 1;
+      isAutoPlaying = false;
+      isAutoPaused = false;
+      if (shouldCancelSpeech && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      updatePlayerState("未播放");
+    }
+
+    function toggleAutoPause() {
+      if (!isAutoPlaying || !("speechSynthesis" in window)) return;
+      if (isAutoPaused) {
+        window.speechSynthesis.resume();
+        isAutoPaused = false;
+        updatePlayerState(`第 ${currentSentenceIndex + 1} 句`);
+        return;
+      }
+      window.speechSynthesis.pause();
+      isAutoPaused = true;
+      updatePlayerState("已暂停");
+    }
+
+    function normalize(word) {
+      return word.toLowerCase().replace(/[^a-z]/g, "");
+    }
+
+    function renderSentenceText(text) {
+      return text.split(/(\s+)/).map((part) => {
+        if (/^\s+$/.test(part)) return part;
+        const key = normalize(part);
+        const clean = part.replace(/[^A-Za-z]/g, "");
+        if (!clean) return part;
+        return `<span class="word" tabindex="0" role="button" data-word="${key}" aria-label="查看 ${clean} 的解释">${part}</span>`;
+      }).join("");
+    }
+
+    const defaultPos = {
+      a: "冠词 art.",
+      the: "冠词 art.",
+      and: "连词 conj.",
+      who: "代词 pron.",
+      he: "代词 pron.",
+      him: "代词 pron.",
+      until: "连词 conj.",
+      while: "连词 conj.",
+      was: "动词 v.",
+      lived: "动词 v.",
+      slept: "动词 v.",
+      ate: "动词 v.",
+      heard: "动词 v.",
+      looked: "动词 v.",
+      jumped: "动词 v.",
+      climbed: "动词 v.",
+      sat: "动词 v.",
+      whispered: "动词 v.",
+      felt: "动词 v.",
+      followed: "动词 v.",
+      hugged: "动词 v.",
+      gave: "动词 v.",
+      called: "动词 v.",
+      small: "形容词 adj.",
+      gray: "形容词 adj.",
+      windy: "形容词 adj.",
+      soft: "形容词 adj.",
+      tiny: "形容词 adj.",
+      afraid: "形容词 adj.",
+      gentle: "形容词 adj.",
+      safe: "形容词 adj.",
+      warm: "形容词 adj.",
+      brave: "形容词 adj.",
+      every: "限定词 det.",
+      very: "副词 adv.",
+      slowly: "副词 adv.",
+      under: "介词 prep.",
+      with: "介词 prep.",
+      outside: "介词 prep.",
+      in: "介词 prep.",
+      onto: "介词 prep.",
+      beside: "介词 prep.",
+      down: "副词 adv.",
+      to: "介词 prep.",
+      of: "介词 prep.",
+      from: "介词 prep.",
+      on: "副词 adv."
+    };
+
+    function getWordInfo(key, displayText = key) {
+      const entry = lesson.words[key] || ["/暂无音标/", "这个词还没有加入词库"];
+      const detail = lesson.wordDetails[key] || {};
+      return {
+        text: displayText,
+        phonetic: entry[0],
+        pos: detail.pos || defaultPos[key] || "名词 n.",
+        meaning: detail.meaning || entry[1],
+        example: detail.example || ""
+      };
+    }
+
+    function savePracticeCounts() {
+      localStorage.setItem(practiceStoreKey, JSON.stringify(practiceCounts));
+    }
+
+    function saveReadProgress() {
+      localStorage.setItem(readStoreKey, JSON.stringify([...readSentences]));
+    }
+
+    function updateReadProgress() {
+      document.querySelectorAll(".sentence").forEach((sentenceEl) => {
+        const index = Number(sentenceEl.dataset.index);
+        sentenceEl.classList.toggle("is-read", readSentences.has(index));
+        sentenceEl.classList.toggle("is-current", index === currentSentenceIndex);
+      });
+    }
+
+    function setCurrentSentence(index, shouldScroll = false) {
+      currentSentenceIndex = Math.max(0, Math.min(index, lesson.sentences.length - 1));
+      updateReadProgress();
+      const activeSentence = document.querySelector(`.sentence[data-index="${currentSentenceIndex}"]`);
+      if (shouldScroll && activeSentence) {
+        activeSentence.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function markSentenceRead(index) {
+      readSentences.add(index);
+      saveReadProgress();
+      updateReadProgress();
+    }
+
+    function playSentence(index, shouldScroll = false) {
+      window.speechSynthesis?.cancel();
+      setCurrentSentence(index, shouldScroll);
+      markSentenceRead(index);
+      speak(lesson.sentences[index].text);
+    }
+
+    function updatePracticePanel() {
+      const total = Object.values(practiceCounts).reduce((sum, count) => sum + count, 0);
+      lookupCount.textContent = String(total);
+      const repeated = Object.entries(practiceCounts)
+        .filter(([, count]) => count >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      if (!repeated.length) {
+        practiceList.innerHTML = '<span class="practice-empty">开始点读后，这里会记录反复查看的单词。</span>';
+        return;
+      }
+
+      practiceList.innerHTML = repeated.map(([key, count]) => `
+        <button class="practice-word ${count >= 3 ? "is-strong" : ""}" type="button" data-practice-word="${key}">
+          ${key}<span class="practice-count">${count}次</span>
+        </button>
+      `).join("");
+    }
+
+    function recordPracticeWord(key) {
+      practiceCounts[key] = (practiceCounts[key] || 0) + 1;
+      savePracticeCounts();
+      updatePracticePanel();
+    }
+
+    function showFloatingDetail(anchorElement, detail, speakText) {
+      activeWord = detail;
+      activeWordElement = anchorElement;
+      document.querySelectorAll(".word.is-active").forEach((el) => el.classList.remove("is-active"));
+      document.querySelectorAll(".chip.is-active").forEach((chip) => chip.classList.remove("is-active"));
+      anchorElement.classList.add(anchorElement.classList.contains("chip") ? "is-active" : "is-active");
+      wordPopover.hidden = false;
+      wordPopover.innerHTML = `
+        <div class="word-popover__head">
+          <span class="word-popover__word">${detail.text}</span>
+          ${detail.phonetic ? `<span class="word-popover__phonetic">${detail.phonetic}</span>` : ""}
+        </div>
+        ${detail.pos ? `<div class="word-popover__pos">${detail.pos}</div>` : ""}
+        <div class="word-popover__meaning">${detail.meaning}</div>
+        ${detail.example ? `<div class="word-popover__example">${detail.example}</div>` : ""}
+      `;
+      positionWordPopover();
+      speak(speakText || detail.text);
+    }
+
+    function setActiveWord(key, sourceElement) {
+      const displayText = sourceElement.textContent.replace(/[^A-Za-z]/g, "");
+      recordPracticeWord(key);
+      showFloatingDetail(sourceElement, getWordInfo(key, displayText), displayText);
+    }
+
+    function closeFloatingDetail() {
+      wordPopover.hidden = true;
+      activeWord = null;
+      activeWordElement = null;
+      document.querySelectorAll(".word.is-active").forEach((el) => el.classList.remove("is-active"));
+      document.querySelectorAll(".chip.is-active").forEach((chip) => chip.classList.remove("is-active"));
+    }
+
+    function positionWordPopover() {
+      if (!activeWordElement || wordPopover.hidden) return;
+      const rect = activeWordElement.getBoundingClientRect();
+      const popoverWidth = wordPopover.offsetWidth || 286;
+      const popoverHeight = wordPopover.offsetHeight || 150;
+      const halfWidth = popoverWidth / 2;
+      const desiredLeft = rect.left + rect.width / 2 + window.scrollX;
+      const minLeft = window.scrollX + halfWidth + 10;
+      const maxLeft = window.scrollX + window.innerWidth - halfWidth - 10;
+      const shouldShowBelow = rect.top < popoverHeight + 18;
+      const top = shouldShowBelow ? rect.bottom + window.scrollY : rect.top + window.scrollY;
+      wordPopover.classList.toggle("is-below", shouldShowBelow);
+      wordPopover.style.left = `${Math.max(minLeft, Math.min(desiredLeft, maxLeft))}px`;
+      wordPopover.style.top = `${top}px`;
+    }
+
+    lesson.sentences.forEach((sentence, index) => {
+      const article = document.createElement("article");
+      article.className = "sentence";
+      article.dataset.index = String(index);
+      article.innerHTML = `
+        <div class="sentence__top">
+          <span class="sentence__number">${index + 1}</span>
+          <p class="english">${renderSentenceText(sentence.text)}</p>
+          <button class="speak" type="button" aria-label="播放第 ${index + 1} 句" title="播放这一句">${speakerIcon}</button>
+        </div>
+        <p class="translation">${sentence.translation}</p>
+      `;
+      article.addEventListener("click", (event) => {
+        if (event.target.closest(".word") || event.target.closest(".speak")) return;
+        setCurrentSentence(index, false);
+      });
+      article.querySelector(".speak").addEventListener("click", (event) => {
+        event.stopPropagation();
+        playSentence(index, false);
+      });
+      reader.appendChild(article);
+    });
+
+    reader.addEventListener("click", (event) => {
+      const target = event.target.closest(".word");
+      if (!target) return;
+      event.stopPropagation();
+      const sentenceEl = target.closest(".sentence");
+      if (sentenceEl) setCurrentSentence(Number(sentenceEl.dataset.index), false);
+      setActiveWord(target.dataset.word, target);
+    });
+
+    reader.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target.closest(".word");
+      if (!target) return;
+      event.preventDefault();
+      setActiveWord(target.dataset.word, target);
+    });
+
+    document.querySelector(".side").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-study]");
+      if (!button) return;
+      event.stopPropagation();
+      const [type, key] = button.dataset.study.split(":");
+      if (type === "word") {
+        const info = getWordInfo(key, key);
+        recordPracticeWord(key);
+        showFloatingDetail(button, info, info.text);
+        return;
+      }
+      const phrase = lesson.phraseDetails[key];
+      showFloatingDetail(button, {
+        text: key,
+        phonetic: "",
+        pos: "短语 phrase",
+        meaning: phrase.meaning,
+        example: phrase.example
+      }, key);
+    });
+
+    document.querySelector(".lesson-dashboard").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-practice-word]");
+      if (!button) return;
+      event.stopPropagation();
+      const key = button.dataset.practiceWord;
+      const info = getWordInfo(key, key);
+      showFloatingDetail(button, info, info.text);
+    });
+
+    document.querySelector(".questions").addEventListener("click", (event) => {
+      const question = event.target.closest(".question");
+      if (!question) return;
+      question.classList.toggle("is-open");
+    });
+
+    document.querySelector(".questions").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const question = event.target.closest(".question");
+      if (!question) return;
+      event.preventDefault();
+      question.classList.toggle("is-open");
+    });
+
+    wordPopover.addEventListener("click", (event) => event.stopPropagation());
+    document.addEventListener("click", closeFloatingDetail);
+
+    updatePracticePanel();
+    updateReadProgress();
+    playAll.addEventListener("click", speakAll);
+    floatingPlayAll.addEventListener("click", speakAll);
+    floatingPause.addEventListener("click", toggleAutoPause);
+    window.addEventListener("scroll", positionWordPopover, { passive: true });
+    window.addEventListener("resize", positionWordPopover);
+  </script>
+</body>
+</html>

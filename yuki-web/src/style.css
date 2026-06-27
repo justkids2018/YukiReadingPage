@@ -1,0 +1,164 @@
+:root {
+  color-scheme: light;
+  --ink: #2f261f;
+  --muted: #75675a;
+  --line: #e7d8c4;
+  --paper: #fff8ee;
+  --panel: #fffdf8;
+  --green: #3d8f4f;
+  --coral: #f1785d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+  color: var(--ink);
+  font-family: ui-rounded, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+}
+
+button,
+label {
+  font: inherit;
+}
+
+.shell {
+  width: min(760px, calc(100% - 28px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.capture,
+.preview,
+.result {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.92);
+}
+
+.capture {
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  min-height: 72vh;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.logo {
+  width: min(420px, 92%);
+  height: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.primary-action,
+.secondary-action,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primary-action {
+  background: var(--green);
+  color: white;
+}
+
+.secondary-action,
+button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+}
+
+input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.hint,
+.explanation {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.preview,
+.result {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px;
+}
+
+.preview img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f8efe2;
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.6;
+}
+
+.lesson {
+  display: grid;
+  gap: 12px;
+}
+
+.lesson article {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: white;
+}
+
+.english {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.translation {
+  margin: 10px 0 0;
+  color: #6f4b2d;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.error {
+  color: #a93226;
+}
